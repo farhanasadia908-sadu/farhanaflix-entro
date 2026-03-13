@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farhanaflix Cinematic Intro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/bebas-neue@4.5.11/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@4.5.14/300.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@4.5.14/400.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@4.5.14/600.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@4.5.14/700.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@4.5.14/900.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+body, html {
+width: 100%;
+height: 100%;
+overflow: hidden;
+background: #1a1a1a;
+font-family: 'Montserrat', sans-serif;
+}
+/* --- THREE.JS CONTAINER --- */
+#canvas-container {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+z-index: 1;
+}
+/* --- DOOR ANIMATION - REALISTIC WOODEN NETFLIX STYLE --- */
+#door-container {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+z-index: 10;
+perspective: 1500px;
+pointer-events: none;
+}
+.door-panel {
+position: absolute;
+top: 0;
+width: 50%;
+height: 100%;
+background: linear-gradient(90deg, 
+#8B4513 0%, 
+#A0522D 15%, 
+#8B4513 30%, 
+#CD853F 45%, 
+#8B4513 60%, 
+#A0522D 75%, 
+#8B4513 100%);
+border: 8px solid #654321;
+box-shadow: 
+inset 0 0 80px rgba(0, 0, 0, 0.7),
+inset 5px 0 30px rgba(0, 0, 0, 0.5),
+0 0 50px rgba(0, 0, 0, 0.8);
+transform-style: preserve-3d;
+backface-visibility: hidden;
+overflow: hidden;
+}
+.door-left {
+left: 0;
+transform-origin: left center;
+border-right: 12px solid #4a3728;
+}
+.door-right {
+right: 0;
+transform-origin: right center;
+border-left: 12px solid #4a3728;
+}
+/* Wood grain texture overlay */
+.door-panel::before {
+content: '';
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: repeating-linear-gradient(
+90deg,
+transparent 0px,
+transparent 2px,
+rgba(139, 69, 19, 0.1) 2px,
+rgba(139, 69, 19, 0.1) 4px,
+transparent 4px,
+transparent 8px
+);
+opacity: 0.6;
+pointer-events: none;
+}
+/* Door panels (rectangular indentations) */
+.door-panel::after {
+content: '';
+position: absolute;
+top: 10%;
+width: 70%;
+height: 35%;
+background: linear-gradient(145deg, 
+rgba(101, 67, 33, 0.4) 0%, 
+rgba(139, 69, 19, 0.2) 50%, 
+rgba(101, 67, 33, 0.4) 100%);
+border: 4px solid #654321;
+border-radius: 8px;
+box-shadow: 
+inset 3px 3px 10px rgba(0, 0, 0, 0.5),
+inset -2px -2px 10px rgba(205, 133, 63, 0.3);
+}
+.door-left::after {
+left: 10%;
+}
+.door-right::after {
+right: 10%;
+}
+/* Additional lower panel */
+.door-panel .lower-panel {
+position: absolute;
+bottom: 10%;
+width: 70%;
+height: 35%;
+background: linear-gradient(145deg, 
+rgba(101, 67, 33, 0.4) 0%, 
+rgba(139, 69, 19, 0.2) 50%, 
+rgba(101, 67, 33, 0.4) 100%);
+border: 4px solid #654321;
+border-radius: 8px;
+box-shadow: 
+inset 3px 3px 10px rgba(0, 0, 0, 0.5),
+inset -2px -2px 10px rgba(205, 133, 63, 0.3);
+}
+.door-left .lower-panel {
+left: 10%;
+}
+.door-right .lower-panel {
+right: 10%;
+}
+/* Door Handle */
+.door-handle {
+position: absolute;
+top: 50%;
+width: 20px;
+height: 70px;
+background: linear-gradient(180deg, 
+#C0C0C0 0%, 
+#E8E8E8 30%, 
+#A0A0A0 70%, 
+#808080 100%);
+border-radius: 10px;
+box-shadow: 
+3px 3px 10px rgba(0, 0, 0, 0.5),
+inset 2px 2px 5px rgba(255, 255, 255, 0.5);
+transform: translateY(-50%);
+}
+.door-left .door-handle {
+right: 60px;
+}
+.door-right .door-handle {
+left: 60px;
+}
+/* Handle base plate */
+.door-handle::before {
+content: '';
+position: absolute;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+width: 35px;
+height: 90px;
+background: linear-gradient(180deg, 
+#B8B8B8 0%, 
+#D0D0D0 50%, 
+#A0A0A0 100%);
+border-radius: 5px;
+box-shadow: 
+2px 2px 8px rgba(0, 0, 0, 0.4),
+inset 1px 1px 3px rgba(255, 255, 255, 0.3);
+z-index: -1;
+}
+/* Door frame/shadow on floor */
+.door-shadow {
+position: absolute;
+bottom: 0;
+width: 100%;
+height: 100px;
+background: linear-gradient(to bottom, 
+transparent 0%, 
+rgba(0, 0, 0, 0.6) 100%);
+pointer-events: none;
+}
+#light-source {
+position: fixed;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+width: 0px;
+height: 0px;
+background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,200,150,0.9) 40%, rgba(255,150,100,0) 70%);
+z-index: 5;
+opacity: 0;
+filter: blur(50px);
+}
+/* --- PAGE 1: FARHANAFLIX --- */
+#page1-container {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+z-index: 6;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+opacity: 0;
+pointer-events: none;
+}
+.title-wrapper {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 15px;
+}
+.emoji-face {
+font-size: 7rem;
+opacity: 0;
+transform: scale(0);
+filter: drop-shadow(0 0 30px rgba(255, 180, 100, 0.8));
+animation: faceWobble 3s ease-in-out infinite;
+}
+@keyframes faceWobble {
+0%, 100% { transform: scale(1) rotate(0deg); }
+25% { transform: scale(1.15) rotate(-5deg); }
+75% { transform: scale(1.15) rotate(5deg); }
+}
+.main-title {
+font-family: 'Bebas Neue', sans-serif;
+font-size: 8rem;
+font-weight: 900;
+color: #e50914;
+text-transform: uppercase;
+letter-spacing: 8px;
+opacity: 0;
+transform: scale(0.8);
+text-shadow: 0 0 30px rgba(229, 9, 20, 0.8),
+0 0 60px rgba(229, 9, 20, 0.6),
+0 0 90px rgba(229, 9, 20, 0.4);
+background: linear-gradient(180deg, #ff1a1a 0%, #e50914 50%, #990000 100%);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+/* --- PAGE 2: PODCAST INFO --- */
+#page2-container {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+z-index: 7;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+text-align: center;
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+}
+.text-line {
+color: #fff;
+text-transform: uppercase;
+letter-spacing: 4px;
+opacity: 0;
+transform: translateY(40px);
+}
+.text-welcome {
+font-size: 2.5rem;
+font-weight: 300;
+margin-bottom: 15px;
+text-shadow: 0 0 30px rgba(100, 150, 255, 0.8);
+}
+.text-to-the {
+font-size: 1.8rem;
+font-weight: 400;
+margin-bottom: 25px;
+color: #cccccc;
+text-shadow: 0 0 20px rgba(150, 100, 255, 0.6);
+}
+.text-main {
+font-size: 5rem;
+font-weight: 900;
+background: linear-gradient(135deg, #ffffff 0%, #66ccff 50%, #ffffff 100%);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+margin: 20px 0;
+line-height: 1.2;
+filter: drop-shadow(0 0 40px rgba(100, 200, 255, 0.9));
+}
+.text-sub {
+font-size: 2rem;
+font-weight: 600;
+margin-top: 30px;
+color: #fff;
+letter-spacing: 8px;
+text-shadow: 0 0 25px rgba(150, 50, 255, 0.8);
+}
+.farhana-name {
+display: inline-block;
+color: #9966ff;
+text-shadow: 0 0 30px #9966ff, 0 0 60px #66ccff;
+}
+/* --- CINEMATIC OVERLAYS --- */
+.cinematic-bars {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+z-index: 99;
+pointer-events: none;
+}
+.cinematic-bars::before,
+.cinematic-bars::after {
+content: '';
+position: absolute;
+left: 0;
+width: 100%;
+height: 10%;
+background: #000000;
+animation: barsOpen 2s ease-out 0.5s forwards;
+}
+.cinematic-bars::before { top: 0; }
+.cinematic-bars::after { bottom: 0; }
+@keyframes barsOpen {
+0% { height: 10%; }
+100% { height: 0%; }
+}
+.background-grid {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+z-index: 0;
+background-image:
+linear-gradient(rgba(0, 191, 255, 0.03) 1px, transparent 1px),
+linear-gradient(90deg, rgba(0, 191, 255, 0.03) 1px, transparent 1px);
+background-size: 50px 50px;
+animation: gridMove 20s linear infinite;
+opacity: 0;
+transition: opacity 2s ease;
+}
+.background-grid.active { opacity: 1; }
+@keyframes gridMove {
+0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+}
+.vignette {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+z-index: 6;
+pointer-events: none;
+background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.7) 100%);
+opacity: 0;
+transition: opacity 2s ease;
+}
+.vignette.active { opacity: 1; }
+/* --- PRESENTING TEXT --- */
+.presenting-container {
+position: fixed;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+z-index: 30;
+text-align: center;
+opacity: 0;
+visibility: hidden;
+}
+.presenting-text {
+font-family: 'Orbitron', sans-serif;
+font-size: 3.5rem;
+font-weight: 700;
+color: #ffffff;
+letter-spacing: 20px;
+text-transform: uppercase;
+text-shadow:
+0 0 10px rgba(255, 255, 255, 0.9),
+0 0 20px rgba(255, 255, 255, 0.7),
+0 0 40px rgba(255, 255, 255, 0.5),
+0 0 60px rgba(255, 255, 255, 0.3);
+opacity: 0;
+position: relative;
+}
+.presenting-text::after {
+content: '';
+position: absolute;
+bottom: -10px;
+left: 50%;
+transform: translateX(-50%);
+width: 0;
+height: 3px;
+background: linear-gradient(90deg, transparent, #ffffff, transparent);
+}
+/* --- FALLING LETTERS (Simple & Readable - No Flash) --- */
+.name-container {
+position: fixed;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+z-index: 20;
+display: flex;
+justify-content: center;
+align-items: center;
+gap: 10px;
+opacity: 0;
+visibility: hidden;
+}
+.letter {
+font-family: 'Orbitron', sans-serif;
+font-size: 10rem;
+font-weight: 900;
+display: inline-block;
+opacity: 0;
+visibility: hidden;
+position: relative;
+-webkit-text-stroke: 1px rgba(255, 255, 255, 0.3);
+paint-order: stroke fill;
+}
+.letter.f { color: #00bfff; text-shadow: 0 0 20px #00bfff, 0 0 40px #00bfff; }
+.letter.a1 { color: #e0e0e0; text-shadow: 0 0 20px #e0e0e0, 0 0 40px #e0e0e0; }
+.letter.r { color: #00ff7f; text-shadow: 0 0 20px #00ff7f, 0 0 40px #00ff7f; }
+.letter.h { color: #00bfff; text-shadow: 0 0 20px #00bfff, 0 0 40px #00bfff; }
+.letter.a2 { color: #e0e0e0; text-shadow: 0 0 20px #e0e0e0, 0 0 40px #e0e0e0; }
+.letter.n { color: #00ff7f; text-shadow: 0 0 20px #00ff7f, 0 0 40px #00ff7f; }
+.letter.a3 { color: #00bfff; text-shadow: 0 0 20px #00bfff, 0 0 40px #00bfff; }
+.letter::before {
+content: attr(data-letter);
+position: absolute;
+top: 0; left: 0; width: 100%; height: 100%;
+background: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.4) 40%, transparent 50%, rgba(255,255,255,0.2) 100%);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+opacity: 0.6;
+}
+.letter.falling {
+opacity: 1;
+visibility: visible;
+animation: fallLetter 1.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes fallLetter {
+0% { opacity: 1; transform: translateY(-450px) rotate(-5deg); filter: brightness(1.3); }
+60% { transform: translateY(20px) rotate(3deg); }
+80% { transform: translateY(-10px) rotate(-2deg); }
+100% { opacity: 1; transform: translateY(0) rotate(0deg); filter: brightness(1); }
+}
+.letter.landed {
+opacity: 1;
+visibility: visible;
+}
+.full-name-complete {
+/* No animation - keep letters simple and readable */
+}
+/* --- PARTICLES & EFFECTS --- */
+.letter-particles {
+position: fixed;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+z-index: 15;
+pointer-events: none;
+}
+.letter-particle {
+position: absolute;
+width: 4px;
+height: 4px;
+border-radius: 50%;
+animation: particleExplode 1.5s ease-out forwards;
+}
+@keyframes particleExplode {
+0% { opacity: 1; transform: translate(0, 0) scale(1); }
+100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+}
+.bubbles-container, .cherry-blossoms, .sparkles, .light-rays, .dust-particles, .water-wave-overlay {
+position: fixed;
+top: 0; left: 0; width: 100%; height: 100%;
+pointer-events: none;
+z-index: 2;
+opacity: 0;
+transition: opacity 2s ease;
+}
+.bubbles-container.active, .cherry-blossoms.active, .sparkles.active, .light-rays.active, .dust-particles.active, .water-wave-overlay.active {
+opacity: 1;
+}
+.cherry-blossoms { z-index: 3; }
+.sparkles { z-index: 4; }
+.light-rays { z-index: 5; }
+.dust-particles { z-index: 7; }
+.water-wave-overlay { z-index: 8; }
+.bubble {
+position: absolute;
+background: radial-gradient(circle at 30% 30%, #ffffff 0%, rgba(255, 255, 255, 0.5) 40%, rgba(255, 255, 255, 0.1) 100%);
+border-radius: 50%;
+animation: fallSmooth linear infinite;
+box-shadow: 0 0 25px rgba(255, 255, 255, 0.9), 0 0 50px rgba(255, 255, 255, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.3);
+}
+@keyframes fallSmooth {
+0% { transform: translateY(-100px); opacity: 0; }
+10% { opacity: 1; }
+90% { opacity: 1; }
+100% { transform: translateY(100vh); opacity: 0; }
+}
+.petal {
+position: absolute;
+background: linear-gradient(135deg, #ffb7c5 0%, #ff69b4 50%, #ff1493 100%);
+border-radius: 50% 0 50% 0;
+animation: driftSmooth linear infinite;
+opacity: 0.85;
+box-shadow: 0 0 15px rgba(255, 183, 197, 0.8), 0 0 30px rgba(255, 105, 180, 0.5);
+}
+@keyframes driftSmooth {
+0% { transform: translateY(-50px) rotate(0deg) translateX(0); opacity: 0; }
+10% { opacity: 0.85; }
+50% { transform: translateY(50vh) rotate(180deg) translateX(80px); }
+90% { opacity: 0.85; }
+100% { transform: translateY(100vh) rotate(360deg) translateX(-80px); opacity: 0; }
+}
+.sparkle {
+position: absolute;
+width: 6px; height: 6px;
+background: white;
+border-radius: 50%;
+animation: twinkle 2s ease-in-out infinite;
+box-shadow: 0 0 20px white, 0 0 40px rgba(255, 255, 255, 0.6);
+}
+@keyframes twinkle {
+0%, 100% { opacity: 0.3; transform: scale(1); }
+50% { opacity: 1; transform: scale(2); }
+}
+.ray {
+position: absolute;
+width: 3px; height: 100%;
+background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+animation: rayMove 5s ease-in-out infinite;
+}
+@keyframes rayMove {
+0%, 100% { opacity: 0.2; transform: translateX(-30px); }
+50% { opacity: 0.6; transform: translateX(30px); }
+}
+.dust {
+position: absolute;
+width: 3px; height: 3px;
+background: rgba(255, 255, 255, 0.6);
+border-radius: 50%;
+animation: dustFloat 8s ease-in-out infinite;
+}
+@keyframes dustFloat {
+0%, 100% { transform: translateY(0) translateX(0); opacity: 0.4; }
+50% { transform: translateY(-60px) translateX(30px); opacity: 0.8; }
+}
+/* Water Wave Overlay Effect */
+.water-wave {
+position: absolute;
+width: 200%;
+height: 200%;
+background: radial-gradient(ellipse at center, rgba(0, 191, 255, 0.15) 0%, transparent 50%);
+animation: wavePulse 4s ease-in-out infinite;
+}
+@keyframes wavePulse {
+0%, 100% { transform: translate(-25%, -25%) scale(1); opacity: 0.3; }
+50% { transform: translate(-25%, -25%) scale(1.2); opacity: 0.6; }
+}
+.color-flash {
+position: absolute;
+width: 100%;
+height: 100%;
+animation: colorFlash 3s ease-in-out infinite;
+mix-blend-mode: overlay;
+}
+@keyframes colorFlash {
+0% { background: radial-gradient(ellipse at 30% 30%, rgba(255, 0, 100, 0.2), transparent 60%); }
+25% { background: radial-gradient(ellipse at 70% 30%, rgba(0, 255, 200, 0.2), transparent 60%); }
+50% { background: radial-gradient(ellipse at 70% 70%, rgba(100, 0, 255, 0.2), transparent 60%); }
+75% { background: radial-gradient(ellipse at 30% 70%, rgba(255, 200, 0, 0.2), transparent 60%); }
+100% { background: radial-gradient(ellipse at 30% 30%, rgba(255, 0, 100, 0.2), transparent 60%); }
+}
+@media (max-width: 768px) {
+.emoji-face { font-size: 4rem; }
+.main-title { font-size: 4rem; }
+.title-wrapper { gap: 10px; }
+.text-main { font-size: 2.5rem; }
+.text-welcome { font-size: 1.5rem; }
+.letter { font-size: 5rem; }
+.presenting-text { font-size: 2rem; letter-spacing: 10px; }
+.door-handle { width: 15px; height: 50px; }
+.door-handle::before { width: 25px; height: 70px; }
+}
+</style>
+</head>
+<body>
+<!-- Cinematic Bars -->
+<div class="cinematic-bars"></div>
+<!-- Vignette Overlay -->
+<div class="vignette" id="vignette"></div>
+<!-- Background Grid -->
+<div class="background-grid" id="grid"></div>
+<!-- Three.js Canvas -->
+<div id="canvas-container"></div>
+<!-- Door Container -->
+<div id="door-container">
+<div class="door-panel door-left">
+<div class="door-handle"></div>
+<div class="lower-panel"></div>
+<div class="door-shadow"></div>
+</div>
+<div class="door-panel door-right">
+<div class="door-handle"></div>
+<div class="lower-panel"></div>
+<div class="door-shadow"></div>
+</div>
+</div>
+<!-- Light Source Flash -->
+<div id="light-source"></div>
+<!-- Page 1: Farhanaflix -->
+<div id="page1-container">
+<div class="title-wrapper">
+<h1 class="main-title">Farhanaflix</h1>
+<span class="emoji-face" id="emoji-face">🥴</span>
+</div>
+</div>
+<!-- Page 2: Podcast Info -->
+<div id="page2-container">
+<div class="text-line text-welcome">Welcome</div>
+<div class="text-line text-to-the">to the</div>
+<div class="text-line text-main">Mind Your Business<br>Podcast</div>
+<div class="text-line text-sub">by <span class="farhana-name">Farhana</span></div>
+</div>
+<!-- CSS Effects Containers (Hidden until final page) -->
+<div class="bubbles-container" id="bubbles"></div>
+<div class="cherry-blossoms" id="blossoms"></div>
+<div class="sparkles" id="sparkles"></div>
+<div class="light-rays" id="rays"></div>
+<div class="dust-particles" id="dust"></div>
+<div class="water-wave-overlay" id="waterWave">
+<div class="color-flash"></div>
+<div class="water-wave" style="animation-delay: 0s;"></div>
+<div class="water-wave" style="animation-delay: 1s;"></div>
+<div class="water-wave" style="animation-delay: 2s;"></div>
+</div>
+<!-- Letter Particles Container -->
+<div class="letter-particles" id="letterParticles"></div>
+<!-- Presenting Text -->
+<div class="presenting-container" id="presentingContainer">
+<div class="presenting-text">Presenting...</div>
+</div>
+<!-- Name Container -->
+<div class="name-container" id="nameContainer">
+<span class="letter f" data-letter="F">F</span>
+<span class="letter a1" data-letter="A">A</span>
+<span class="letter r" data-letter="R">R</span>
+<span class="letter h" data-letter="H">H</span>
+<span class="letter a2" data-letter="A">A</span>
+<span class="letter n" data-letter="N">N</span>
+<span class="letter a3" data-letter="A">A</span>
+</div>
+<script>
+// --- THREE.JS SETUP ---
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x0a0a0a, 0.002);
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.z = 50;
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+// Background particles (always visible)
+const particlesGeometry = new THREE.BufferGeometry();
+const particlesCount = 4000;
+const posArray = new Float32Array(particlesCount * 3);
+for(let i = 0; i < particlesCount * 3; i++) {
+posArray[i] = (Math.random() - 0.5) * 150;
+}
+particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+const particlesMaterial = new THREE.PointsMaterial({
+size: 0.25,
+color: 0xffffff,
+transparent: true,
+opacity: 0.8,
+blending: THREE.AdditiveBlending
+});
+const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+scene.add(particlesMesh);
+
+// Cherry blossoms - HIDDEN until final page
+const blossomGeometry = new THREE.PlaneGeometry(1.2, 1.2);
+const blossomMaterial = new THREE.MeshBasicMaterial({
+color: 0xffb7c5,
+side: THREE.DoubleSide,
+transparent: true,
+opacity: 0,
+blending: THREE.AdditiveBlending
+});
+const blossoms = [];
+const blossomCount = 250;
+for(let i = 0; i < blossomCount; i++) {
+const mesh = new THREE.Mesh(blossomGeometry, blossomMaterial);
+mesh.position.set(
+(Math.random() - 0.5) * 120,
+(Math.random() - 0.5) * 120,
+(Math.random() - 0.5) * 60 - 20
+);
+mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
+mesh.userData = {
+velocityY: -0.04 - Math.random() * 0.08,
+velocityX: (Math.random() - 0.5) * 0.06,
+rotSpeed: (Math.random() - 0.5) * 0.04
+};
+scene.add(mesh);
+blossoms.push(mesh);
+}
+
+// Bubbles - HIDDEN until final page
+const bubbles = [];
+const bubbleCount = 200;
+for(let i = 0; i < bubbleCount; i++) {
+const size = 0.5 + Math.random() * 2;
+const bubbleGeometry = new THREE.SphereGeometry(size, 24, 24);
+const bubbleMaterial = new THREE.MeshPhysicalMaterial({
+color: 0xffffff,
+transparent: true,
+opacity: 0,
+roughness: 0,
+transmission: 0.9,
+thickness: 0.8,
+metalness: 0.2
+});
+const mesh = new THREE.Mesh(bubbleGeometry, bubbleMaterial);
+mesh.position.set(
+(Math.random() - 0.5) * 100,
+80 + Math.random() * 60,
+(Math.random() - 0.5) * 50
+);
+mesh.userData = {
+speed: 0.15 + Math.random() * 0.35,
+sway: Math.random() * 0.08,
+swayOffset: Math.random() * Math.PI * 2,
+rotationSpeed: (Math.random() - 0.5) * 0.03
+};
+scene.add(mesh);
+bubbles.push(mesh);
+}
+
+// Page 1 Lights (Red theme)
+const lightRed1 = new THREE.PointLight(0xff0000, 0, 200);
+const lightBlue1 = new THREE.PointLight(0x0066ff, 0, 200);
+const lightYellow1 = new THREE.PointLight(0xffff00, 0, 200);
+const lightGreen1 = new THREE.PointLight(0x00ff00, 0, 200);
+scene.add(lightRed1);
+scene.add(lightBlue1);
+scene.add(lightYellow1);
+scene.add(lightGreen1);
+lightRed1.position.set(-30, 20, 20);
+lightBlue1.position.set(30, -20, 30);
+lightYellow1.position.set(0, 30, -20);
+lightGreen1.position.set(-20, -30, 10);
+
+// Page 2 Lights (Blue/Violet theme)
+const lightBlue2 = new THREE.PointLight(0x0066ff, 0, 250);
+const lightViolet = new THREE.PointLight(0x9933ff, 0, 250);
+const lightGreen2 = new THREE.PointLight(0x00ff88, 0, 250);
+const lightCyan = new THREE.PointLight(0x00ffff, 0, 250);
+const lightPurple = new THREE.PointLight(0xff00ff, 0, 250);
+scene.add(lightBlue2);
+scene.add(lightViolet);
+scene.add(lightGreen2);
+scene.add(lightCyan);
+scene.add(lightPurple);
+lightBlue2.position.set(-35, 25, 25);
+lightViolet.position.set(35, -25, 35);
+lightGreen2.position.set(0, 35, -25);
+lightCyan.position.set(-25, -35, 15);
+lightPurple.position.set(25, 15, -35);
+
+// Final Page - Colorful Water Wave Lights
+const waveLights = [];
+const waveLightColors = [0xff0080, 0x00ffff, 0xff8000, 0x80ff00, 0xff00ff, 0x00ff80, 0xffff00, 0x8000ff];
+for(let i = 0; i < 12; i++) {
+const waveLight = new THREE.PointLight(
+waveLightColors[i % waveLightColors.length],
+0,
+300
+);
+waveLight.position.set(
+(Math.random() - 0.5) * 150,
+(Math.random() - 0.5) * 100,
+(Math.random() - 0.5) * 80
+);
+scene.add(waveLight);
+waveLights.push(waveLight);
+}
+
+let time = 0;
+let finalPageActive = false;
+
+function animate() {
+time += 0.016;
+particlesMesh.rotation.y = time * 0.06;
+particlesMesh.rotation.x = time * 0.03;
+
+// Only animate blossoms and bubbles on final page
+if(finalPageActive) {
+blossoms.forEach(b => {
+b.position.y += b.userData.velocityY;
+b.position.x += Math.sin(time * 2.5 + b.userData.velocityX * 10) * 0.04;
+b.rotation.z += b.userData.rotSpeed;
+b.rotation.x += b.userData.rotSpeed * 0.6;
+if(b.position.y < -70) {
+b.position.y = 70;
+b.position.x = (Math.random() - 0.5) * 120;
+}
+});
+
+bubbles.forEach(b => {
+b.position.y -= b.userData.speed;
+b.position.x += Math.sin(time * 2 + b.userData.swayOffset) * 0.1;
+b.rotation.y += b.userData.rotationSpeed;
+b.rotation.x += b.userData.rotationSpeed * 0.5;
+if(b.position.y < -70) {
+b.position.y = 90;
+b.position.x = (Math.random() - 0.5) * 100;
+}
+});
+
+// Animate wave lights with water-wave effect
+waveLights.forEach((light, idx) => {
+light.intensity = 3 + Math.sin(time * 2 + idx * 0.5) * 2 + Math.cos(time * 1.5 + idx * 0.3) * 2;
+light.position.x += Math.sin(time * 0.8 + idx * 0.4) * 0.3;
+light.position.y += Math.cos(time * 0.6 + idx * 0.3) * 0.2;
+light.position.z += Math.sin(time * 0.7 + idx * 0.5) * 0.25;
+});
+}
+
+// Page 1 lights animation
+lightRed1.position.x = Math.sin(time * 0.7) * 40;
+lightRed1.position.y = Math.cos(time * 0.5) * 25;
+lightBlue1.position.z = Math.cos(time * 0.8) * 40;
+lightBlue1.position.y = Math.sin(time * 0.6) * 25;
+lightYellow1.position.y = Math.sin(time * 0.4) * 40;
+lightYellow1.position.x = Math.cos(time * 0.5) * 25;
+lightGreen1.position.x = Math.sin(time * 0.6) * 35;
+lightGreen1.position.z = Math.cos(time * 0.7) * 35;
+
+// Page 2 lights animation
+lightBlue2.position.x = Math.sin(time * 0.8) * 45;
+lightBlue2.position.y = Math.cos(time * 0.6) * 30;
+lightViolet.position.z = Math.cos(time * 0.9) * 45;
+lightViolet.position.y = Math.sin(time * 0.7) * 30;
+lightGreen2.position.y = Math.sin(time * 0.5) * 45;
+lightGreen2.position.x = Math.cos(time * 0.6) * 30;
+lightCyan.position.x = Math.sin(time * 0.7) * 40;
+lightCyan.position.z = Math.cos(time * 0.8) * 40;
+lightPurple.position.y = Math.cos(time * 0.6) * 40;
+lightPurple.position.z = Math.sin(time * 0.7) * 40;
+
+renderer.render(scene, camera);
+requestAnimationFrame(animate);
+}
+animate();
+
+window.addEventListener('resize', () => {
+camera.aspect = window.innerWidth / window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// --- GSAP ANIMATIONS ---
+const tl = gsap.timeline();
+
+// 1. Doors Open - REALISTIC SLOW OPENING
+tl.to(".door-left", {
+duration: 3.5,
+rotationY: -100,
+x: -30,
+ease: "power2.inOut"
+})
+.to(".door-right", {
+duration: 3.5,
+rotationY: 100,
+x: 30,
+ease: "power2.inOut"
+}, "<")
+.to("#light-source", {
+duration: 2,
+width: "180vw",
+height: "180vw",
+opacity: 1,
+ease: "power2.out"
+}, "-=2.5")
+.to("#light-source", {
+duration: 1.5,
+opacity: 0,
+ease: "power2.in"
+}, "+=0.5")
+.to("#page1-container", {
+duration: 0.1,
+opacity: 1
+}, "-=1");
+
+tl.to([lightRed1, lightBlue1, lightYellow1, lightGreen1], {
+intensity: 4,
+duration: 0.3,
+ease: "power1.out"
+}, "-=0.5");
+
+tl.to(".main-title", {
+opacity: 1,
+scale: 1,
+duration: 1.5,
+ease: "back.out(1.7)"
+}, "-=0.3")
+.to(".emoji-face", {
+opacity: 1,
+scale: 1,
+duration: 1,
+ease: "back.out(1.5)"
+}, "-=0.5");
+
+// Loop animations for Page 1
+gsap.to([lightRed1, lightBlue1, lightYellow1, lightGreen1], {
+intensity: 5,
+duration: 0.4,
+repeat: -1,
+yoyo: true,
+ease: "sine.inOut"
+});
+
+gsap.to(".main-title", {
+textShadow: "0 0 50px rgba(229, 9, 20, 1), 0 0 100px rgba(229, 9, 20, 0.8), 0 0 150px rgba(229, 9, 20, 0.6)",
+duration: 1,
+repeat: -1,
+yoyo: true,
+ease: "sine.inOut"
+});
+
+gsap.to(".main-title", {
+scale: 1.05,
+duration: 2,
+repeat: -1,
+yoyo: true,
+ease: "sine.inOut"
+});
+
+// Wait before transition
+tl.to({}, { duration: 2.5 });
+
+// 2. Transition to Page 2
+tl.to("#page1-container", {
+opacity: 0,
+duration: 1,
+ease: "power2.in"
+})
+.to(".door-left", {
+duration: 2,
+rotationY: 0,
+x: 0,
+ease: "power2.inOut"
+}, "<")
+.to(".door-right", {
+duration: 2,
+rotationY: 0,
+x: 0,
+ease: "power2.inOut"
+}, "<")
+.to("#door-container", {
+duration: 1,
+opacity: 0,
+ease: "power2.in"
+}, "-=1.5");
+
+tl.to("#page2-container", {
+opacity: 1,
+visibility: "visible",
+duration: 0.1
+});
+
+tl.to([lightBlue2, lightViolet, lightGreen2, lightCyan, lightPurple], {
+intensity: 5,
+duration: 0.3,
+ease: "power1.out"
+}, "-=0.1");
+
+tl.to(".text-welcome", {
+opacity: 1,
+y: 0,
+duration: 1.2,
+ease: "power3.out"
+})
+.to(".text-to-the", {
+opacity: 1,
+y: 0,
+duration: 1.2,
+ease: "power3.out"
+}, "-=0.7")
+.to(".text-main", {
+opacity: 1,
+y: 0,
+duration: 1.5,
+ease: "back.out(1.7)"
+}, "-=0.7")
+.to(".text-sub", {
+opacity: 1,
+y: 0,
+duration: 1,
+ease: "power3.out"
+}, "-=0.8")
+.to(".farhana-name", {
+textShadow: "0 0 50px #9966ff, 0 0 100px #66ccff, 0 0 150px #9933ff",
+duration: 0.4,
+repeat: 3,
+yoyo: true
+}, "-=0.5");
+
+gsap.to([lightBlue2, lightViolet, lightGreen2, lightCyan, lightPurple], {
+intensity: 6,
+duration: 0.25,
+repeat: -1,
+yoyo: true,
+ease: "sine.inOut"
+});
+
+gsap.to([lightBlue2, lightViolet, lightGreen2, lightCyan, lightPurple], {
+intensity: 4,
+duration: 0.35,
+repeat: -1,
+yoyo: true,
+ease: "sine.inOut",
+delay: 0.1
+});
+
+gsap.to(".text-main", {
+filter: "drop-shadow(0 0 60px rgba(100, 200, 255, 1))",
+duration: 0.8,
+repeat: -1,
+yoyo: true,
+ease: "sine.inOut"
+});
+
+gsap.to(".farhana-name", {
+color: "#66ccff",
+textShadow: "0 0 40px #66ccff, 0 0 80px #9966ff",
+duration: 1.5,
+repeat: -1,
+yoyo: true,
+ease: "sine.inOut"
+});
+
+gsap.to("body", {
+backgroundColor: "#0a0a1a",
+duration: 3,
+repeat: -1,
+yoyo: true,
+ease: "sine.inOut"
+});
+
+// 3. TRANSITION TO FINAL CINEMATIC PAGE
+tl.to("#page2-container", {
+opacity: 0,
+duration: 1.5,
+ease: "power2.in"
+}, "+=2");
+
+// Activate cinematic background elements
+tl.to("#grid", { opacity: 1, duration: 2 }, "-=1.5");
+tl.to("#vignette", { opacity: 1, duration: 2 }, "-=1.5");
+
+// Show Presenting Text
+tl.to("#presentingContainer", {
+opacity: 1,
+visibility: "visible",
+duration: 0.5
+}, "-=0.5");
+
+tl.to(".presenting-text", {
+opacity: 1,
+transform: "scale(1) translateY(0)",
+letterSpacing: "20px",
+duration: 2.5,
+ease: "power2.out"
+}, "-=0.5");
+
+tl.to(".presenting-text::after", {
+width: "300px",
+opacity: 0,
+duration: 2,
+ease: "power2.out"
+}, "-=2");
+
+tl.to(".presenting-text", {
+opacity: 0,
+transform: "scale(1.2) translateY(-30px)",
+letterSpacing: "35px",
+duration: 1.5,
+ease: "power2.in"
+}, "+=0.5");
+
+// Show Name Container
+tl.to("#nameContainer", {
+opacity: 1,
+visibility: "visible",
+duration: 0.1
+}, "-=1");
+
+// === ACTIVATE FINAL PAGE EFFECTS ===
+tl.call(() => {
+finalPageActive = true;
+// Show 3D blossoms and bubbles
+gsap.to(blossomMaterial, { opacity: 0.9, duration: 2 });
+bubbles.forEach(b => {
+gsap.to(b.material, { opacity: 0.7, duration: 2 });
+});
+// Show wave lights
+waveLights.forEach(light => {
+gsap.to(light, { intensity: 5, duration: 2 });
+});
+// Show CSS effects containers
+document.getElementById('bubbles').classList.add('active');
+document.getElementById('blossoms').classList.add('active');
+document.getElementById('sparkles').classList.add('active');
+document.getElementById('rays').classList.add('active');
+document.getElementById('dust').classList.add('active');
+document.getElementById('waterWave').classList.add('active');
+// Create initial bubbles and blossoms
+createBubbles();
+createBlossoms();
+}, null, null, "-=0.8");
+
+// Animate Letters - SIMPLE & READABLE (NO FLASHING)
+const letters = document.querySelectorAll('.letter');
+const letterColors = {
+f: '#00bfff', a1: '#e0e0e0', r: '#00ff7f', h: '#00bfff',
+a2: '#e0e0e0', n: '#00ff7f', a3: '#00bfff'
+};
+
+letters.forEach((letter, index) => {
+tl.to({}, { duration: 0.45 }, `+=0.45`);
+const letterClass = letter.classList[1];
+const color = letterColors[letterClass] || '#ffffff';
+tl.call(() => {
+letter.classList.add('falling');
+setTimeout(() => {
+const rect = letter.getBoundingClientRect();
+const x = (rect.left + rect.width / 2) / window.innerWidth * 100;
+const y = (rect.top + rect.height / 2) / window.innerHeight * 100;
+createLetterParticles(x, y, color);
+}, 1400);
+setTimeout(() => {
+letter.classList.add('landed');
+if(index === letters.length - 1) {
+setTimeout(() => {
+document.getElementById('nameContainer').classList.add('full-name-complete');
+}, 1000);
+}
+}, 1500);
+}, null, null, `-=${0.45}`);
+});
+
+// --- HELPER FUNCTIONS ---
+function createLetterParticles(x, y, color) {
+const particlesContainer = document.getElementById('letterParticles');
+const particleCount = 15;
+for (let i = 0; i < particleCount; i++) {
+const particle = document.createElement('div');
+particle.className = 'letter-particle';
+particle.style.background = color;
+particle.style.left = `${x}%`;
+particle.style.top = `${y}%`;
+const angle = (i / particleCount) * 360;
+const distance = Math.random() * 100 + 50;
+const tx = Math.cos(angle * Math.PI / 180) * distance;
+const ty = Math.sin(angle * Math.PI / 180) * distance;
+particle.style.setProperty('--tx', `${tx}px`);
+particle.style.setProperty('--ty', `${ty}px`);
+particlesContainer.appendChild(particle);
+setTimeout(() => {
+particle.remove();
+}, 1500);
+}
+}
+
+function createBubbles() {
+const bubblesContainer = document.getElementById('bubbles');
+const bubbleCount = 60;
+for (let i = 0; i < bubbleCount; i++) {
+const bubble = document.createElement('div');
+bubble.className = 'bubble';
+const size = Math.random() * 50 + 20;
+bubble.style.width = `${size}px`;
+bubble.style.height = `${size}px`;
+bubble.style.left = `${Math.random() * 100}%`;
+bubble.style.animationDuration = `${Math.random() * 8 + 8}s`;
+bubble.style.animationDelay = `${Math.random() * 6}s`;
+bubblesContainer.appendChild(bubble);
+}
+}
+
+function createBlossoms() {
+const blossomsContainer = document.getElementById('blossoms');
+const petalCount = 50;
+for (let i = 0; i < petalCount; i++) {
+const petal = document.createElement('div');
+petal.className = 'petal';
+const size = Math.random() * 25 + 15;
+petal.style.width = `${size}px`;
+petal.style.height = `${size}px`;
+petal.style.left = `${Math.random() * 100}%`;
+petal.style.animationDuration = `${Math.random() * 14 + 14}s`;
+petal.style.animationDelay = `${Math.random() * 12}s`;
+blossomsContainer.appendChild(petal);
+}
+}
+
+function createSparkles() {
+const sparklesContainer = document.getElementById('sparkles');
+const sparkleCount = 80;
+for (let i = 0; i < sparkleCount; i++) {
+const sparkle = document.createElement('div');
+sparkle.className = 'sparkle';
+sparkle.style.left = `${Math.random() * 100}%`;
+sparkle.style.top = `${Math.random() * 100}%`;
+sparkle.style.animationDuration = `${Math.random() * 2 + 1.5}s`;
+sparkle.style.animationDelay = `${Math.random() * 2}s`;
+sparklesContainer.appendChild(sparkle);
+}
+}
+
+function createRays() {
+const raysContainer = document.getElementById('rays');
+const rayCount = 20;
+for (let i = 0; i < rayCount; i++) {
+const ray = document.createElement('div');
+ray.className = 'ray';
+ray.style.left = `${Math.random() * 100}%`;
+ray.style.animationDelay = `${Math.random() * 5}s`;
+raysContainer.appendChild(ray);
+}
+}
+
+function createDust() {
+const dustContainer = document.getElementById('dust');
+const dustCount = 100;
+for (let i = 0; i < dustCount; i++) {
+const dust = document.createElement('div');
+dust.className = 'dust';
+dust.style.left = `${Math.random() * 100}%`;
+dust.style.top = `${Math.random() * 100}%`;
+dust.style.animationDuration = `${Math.random() * 6 + 6}s`;
+dust.style.animationDelay = `${Math.random() * 5}s`;
+dustContainer.appendChild(dust);
+}
+}
+
+// Initialize CSS effects (NO bubbles or blossoms on load)
+window.addEventListener('load', () => {
+createSparkles();
+createRays();
+createDust();
+});
+
+// Continuous generation - ONLY on final page
+setInterval(() => {
+if(finalPageActive) {
+const bubblesContainer = document.getElementById('bubbles');
+const bubble = document.createElement('div');
+bubble.className = 'bubble';
+const size = Math.random() * 50 + 20;
+bubble.style.width = `${size}px`;
+bubble.style.height = `${size}px`;
+bubble.style.left = `${Math.random() * 100}%`;
+bubble.style.animationDuration = `${Math.random() * 8 + 8}s`;
+bubblesContainer.appendChild(bubble);
+setTimeout(() => bubble.remove(), 16000);
+}
+}, 2500);
+
+setInterval(() => {
+if(finalPageActive) {
+const blossomsContainer = document.getElementById('blossoms');
+const petal = document.createElement('div');
+petal.className = 'petal';
+const size = Math.random() * 25 + 15;
+petal.style.width = `${size}px`;
+petal.style.height = `${size}px`;
+petal.style.left = `${Math.random() * 100}%`;
+petal.style.animationDuration = `${Math.random() * 14 + 14}s`;
+blossomsContainer.appendChild(petal);
+setTimeout(() => petal.remove(), 28000);
+}
+}, 4000);
+
+setInterval(() => {
+const sparklesContainer = document.getElementById('sparkles');
+const sparkle = document.createElement('div');
+sparkle.className = 'sparkle';
+sparkle.style.left = `${Math.random() * 100}%`;
+sparkle.style.top = `${Math.random() * 100}%`;
+sparkle.style.animationDuration = `${Math.random() * 2 + 1.5}s`;
+sparklesContainer.appendChild(sparkle);
+setTimeout(() => sparkle.remove(), 5000);
+}, 1000);
+</script>
+</body>
+</html>
+
